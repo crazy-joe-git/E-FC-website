@@ -1,0 +1,94 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { bookableDates, openSlots, todaySA } from '@/lib/dates';
+import { normalizePhone } from '@/lib/phone';
+import { quote } from '@/lib/pricing';
+import { createDemoApi } from '@/lib/api/demo';
+import type { Api, BookingInput } from '@/lib/api/types';
+
+// Friday 2027-01-08, 10:30 in Durban.
+const NOW = new Date('2027-01-08T08:30:00Z');
+const MONDAY = '2027-01-11';
+
+const input = (over: Partial<BookingInput> = {}): BookingInput => ({
+  name: 'Thandi M', phone: '0820000001', date: MONDAY, slot: '09:00 - 10:00', method: 'dropoff',
+  address: '', pairs: 1, materials: ['Canvas'], services: ['deep'], notes: '', code: '', ...over,
+});
+
+describe('pricing', () => {
+  it('multiplies shoe services by pairs but charges fragrance once', () => {
+    expect(quote(['normal', 'fragrance'], 3, false).total).toBe(300);
+  });
+  it('takes 15% off and rounds to whole rands', () => {
+    expect(quote(['suede'], 1, true)).toMatchObject({ subtotal: 30, discount: 5, total: 25 });
+    expect(quote(['deep'], 1, true).total).toBe(102);
+  });
+});
+
+describe('dates', () => {
+  it('uses the South African date just after midnight', () => {
+    expect(todaySA(new Date('2027-01-07T22:30:00Z'))).toBe('2027-01-08');
+  });
+  it('is closed on Sunday and shuts at 15:00 on Saturday', () => {
+    expect(openSlots('2027-01-10', NOW)).toEqual([]);
+    expect(openSlots('2027-01-09', NOW)).not.toContain('15:00 - 16:00');
+    expect(openSlots(MONDAY, NOW)).toContain('15:00 - 16:00');
+  });
+  it('offers nothing on a closed date', () => {
+    expect(openSlots(MONDAY, NOW, [MONDAY])).toEqual([]);
+  });
+  it('hides times that have started today', () => {
+    expect(openSlots('2027-01-08', NOW)[0]).toBe('11:00 - 12:00');
+    expect(bookableDates(NOW)[0]).toBe('2027-01-08');
+  });
+});
+
+it('normalises South African numbers', () => {
+  expect(normalizePhone('+27 78 524 8842')).toBe('0785248842');
+  expect(normalizePhone('078 524 8842')).toBe('0785248842');
+  expect(normalizePhone('12345')).toBeNull();
+});
+
+describe('test mode bookings', () => {
+  let api: Api;
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    api = createDemoApi(
+      { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => void store.set(k, v) },
+      () => NOW,
+    );
+  });
+  const idOf = async (reference: string) => (await api.listBookings()).find((b) => b.reference === reference)!.id;
+
+  it('refuses closed days and full slots', async () => {
+    await expect(api.createBooking(input({ date: '2027-01-10' }))).rejects.toThrow('closed');
+    for (const n of [1, 2, 3]) await api.createBooking(input({ phone: `082000000${n}` }));
+    await expect(api.createBooking(input({ phone: '0820000004' }))).rejects.toThrow('slot_full');
+    expect(await api.getAvailability(MONDAY)).not.toContain('09:00 - 10:00');
+  });
+
+  it('earns a referral reward on collection and spends it once', async () => {
+    const mine = await api.createBooking(input());
+    const code = mine.personalCode;
+    await expect(api.createBooking(input({ code }))).rejects.toThrow('bad_code');
+
+    const friend = await api.createBooking(input({ phone: '0820000002', code: code.toLowerCase() }));
+    expect(friend.total).toBe(102);
+    expect(await api.checkCode(code, '0820000002')).toBe('invalid');
+    expect(await api.checkCode(code, '0820000001')).toBe('invalid');
+
+    await api.setStatus(await idOf(friend.reference), 'collected');
+    expect(await api.checkCode(code, '0820000001')).toBe('reward');
+    const spent = await api.createBooking(input({ code, slot: '10:00 - 11:00' }));
+    expect(spent.discount).toBe(18);
+    expect(await api.checkCode(code, '0820000001')).toBe('invalid');
+
+    await api.setStatus(await idOf(spent.reference), 'cancelled');
+    expect((await api.track(mine.reference, '0820000001'))?.rewards).toBe(1);
+  });
+
+  it('only tracks when reference and phone match', async () => {
+    const b = await api.createBooking(input());
+    expect(await api.track(b.reference, '0820000009')).toBeNull();
+    expect((await api.track(b.reference.toLowerCase(), '+27820000001'))?.status).toBe('booked');
+  });
+});

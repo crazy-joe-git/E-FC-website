@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-navy-900 font-sans text-ice antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid #00a8ff;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* Wide, heavy lettering for headings and prices. */
+  .display {
+    font-stretch: 125%;
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+  .wide {
+    font-stretch: 115%;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+  }
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3 text-center font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-main {
+    @apply btn bg-electric-400 text-navy-950 hover:bg-electric-300;
+  }
+  .btn-whatsapp {
+    @apply btn bg-whatsapp text-navy-950 hover:bg-[#4be07f];
+  }
+  .btn-line {
+    @apply btn border-2 border-current hover:bg-electric-400/15;
+  }
+  .field {
+    @apply w-full rounded-lg border-2 border-navy-200/70 bg-white px-3.5 py-3 text-base text-navy-900 placeholder:text-navy-900/50 focus:border-electric-500 focus:outline-none;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-red-600;
+  }
+  .choice {
+    @apply flex min-h-[48px] cursor-pointer items-center justify-center rounded-lg border-2 border-navy-200/70 bg-white px-3 py-2 text-center font-semibold text-navy-900 transition-colors hover:border-electric-500;
+  }
+  .choice:has(input:checked) {
+    @apply border-navy-900 bg-navy-900 text-white;
+  }
+  .choice:has(input:focus-visible) {
+    outline: 3px solid #00a8ff;
+    outline-offset: 2px;
+  }
+}
