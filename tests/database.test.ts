@@ -43,6 +43,12 @@ const setStatus = async (reference: string, status: string, uid = ADMIN) => {
   await as('authenticated', uid, 'select public.set_booking_status($1,$2)', [rows[0].id, status]);
 };
 
+const remove = async (reference: string, uid = ADMIN) => {
+  const { rows } = await db.query<{ id: string }>('select id from public.bookings where reference = $1', [reference]);
+  await as('authenticated', uid, 'select public.delete_booking($1)', [rows[0].id]);
+};
+const count = async (table: string) => (await db.query<{ n: number }>(`select count(*)::int n from ${table}`)).rows[0].n;
+
 beforeAll(async () => {
   db = await createDatabase();
   await db.exec(`insert into public.admin_users values ('${ADMIN}')`);
@@ -167,6 +173,50 @@ describe('referrals', () => {
     await expect(book({ code, slot: '11:00 - 12:00' })).rejects.toThrow('bad_code');
     await setStatus(spent.reference, 'cancelled');
     expect(await check(code, '0820000001')).toBe('reward');
+  });
+});
+
+describe('deleting an order', () => {
+  it('is for the owner only', async () => {
+    const { reference } = await book();
+    await expect(remove(reference, STRANGER)).rejects.toThrow('not_allowed');
+    await expect(as('anon', '', 'select public.delete_booking(gen_random_uuid())')).rejects.toThrow(/permission denied/);
+    expect(await count('public.bookings')).toBe(1);
+  });
+  it('leaves nothing behind and frees the slot', async () => {
+    const first = await book();
+    for (const n of [2, 3]) await book({ phone: `082000000${n}` });
+    await expect(book({ phone: '0820000004' })).rejects.toThrow('slot_full');
+    await remove(first.reference);
+    expect(await count('public.customers')).toBe(2);
+    expect(await count('private.booking_alerts')).toBe(2);
+    await book({ phone: '0820000004' });
+  });
+  it('keeps referral rewards right', async () => {
+    const { personalCode: code, reference: own } = await book();
+    const friend = await book({ phone: '0820000002', code });
+    await setStatus(friend.reference, 'collected');
+    await remove(own); // the number stays, because a reward belongs to it
+    expect(await check(code, '0820000001')).toBe('reward');
+
+    const spent = await book({ code, slot: '10:00 - 11:00' });
+    await remove(spent.reference); // the clean never happened, so the reward comes back
+    expect(await check(code, '0820000001')).toBe('reward');
+
+    const used = await book({ code, slot: '10:00 - 11:00' });
+    await setStatus(used.reference, 'collected');
+    await remove(used.reference); // the clean did happen, so it doesn't
+    expect(await count('public.referral_rewards')).toBe(0);
+
+    await remove(friend.reference);
+    expect(await count('public.bookings')).toBe(0);
+  });
+  it('takes back the reward a deleted test order earned', async () => {
+    const { personalCode: code } = await book();
+    const friend = await book({ phone: '0820000002', code });
+    await setStatus(friend.reference, 'collected');
+    await remove(friend.reference);
+    expect(await check(code, '0820000001')).toBe('invalid');
   });
 });
 

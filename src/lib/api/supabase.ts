@@ -61,5 +61,6 @@ export function createSupabaseApi(): Api {
       return data as Booking[];
     },
     setStatus: (id, status) => call('set_booking_status', { p_id: id, p_status: status }),
+    deleteBooking: (id) => call('delete_booking', { p_id: id }),
   };
 }

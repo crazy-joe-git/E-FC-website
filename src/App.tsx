@@ -23,11 +23,11 @@ export default function App() {
       <Header />
       <main>
         <Hero />
+        <TikTok />
+        <BeforeAfter />
         <Services />
         <Booking />
         <Track />
-        <BeforeAfter />
-        <TikTok />
         <Reviews />
         <Referral />
         <Faq />

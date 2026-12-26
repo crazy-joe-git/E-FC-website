@@ -95,6 +95,8 @@ export interface AdminApi {
   signOut(): Promise<void>;
   listBookings(): Promise<Booking[]>;
   setStatus(id: string, status: Status): Promise<void>;
+  /** Removes an order for good, such as a test. */
+  deleteBooking(id: string): Promise<void>;
 }
 
 export type Api = PublicApi & AdminApi;

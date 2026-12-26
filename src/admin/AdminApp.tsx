@@ -1,4 +1,4 @@
-import { Loader2, MessageCircle, RefreshCw } from 'lucide-react';
+import { Loader2, MessageCircle, RefreshCw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Logo from '@/components/Logo';
 import { DEMO, errorText, getApi, STATUSES, type Booking, type Status } from '@/lib/api';
@@ -107,6 +107,17 @@ function Orders({ onOut }: { onOut: () => void }) {
     await refresh();
   };
 
+  const remove = async (b: Booking) => {
+    if (!window.confirm(`Delete ${b.name}'s order ${b.reference} for good?\n\nUse this for tests and mistakes. The record and any referral reward it earned are lost, and the customer can't track it. If a real customer changed their mind, choose Cancelled instead.`)) return;
+    try {
+      await (await getApi()).deleteBooking(b.id);
+    } catch (e) {
+      setError(errorText(e));
+      return;
+    }
+    await refresh();
+  };
+
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     const digits = q.replace(/\D/g, '').replace(/^27(?=\d{4})/, '0');
@@ -161,7 +172,7 @@ function Orders({ onOut }: { onOut: () => void }) {
           </p>
         ) : (
           <ul className="mt-6 space-y-4">
-            {shown.map((b) => <Order key={b.id} b={b} today={today} onStatus={setStatus} />)}
+            {shown.map((b) => <Order key={b.id} b={b} today={today} onStatus={setStatus} onDelete={remove} />)}
           </ul>
         )}
       </main>
@@ -169,13 +180,21 @@ function Orders({ onOut }: { onOut: () => void }) {
   );
 }
 
-function Order({ b, today, onStatus }: { b: Booking; today: string; onStatus: (b: Booking, s: Status) => Promise<void> }) {
+type OrderProps = {
+  b: Booking;
+  today: string;
+  onStatus: (b: Booking, s: Status) => Promise<void>;
+  onDelete: (b: Booking) => Promise<void>;
+};
+
+function Order({ b, today, onStatus, onDelete }: OrderProps) {
   const [busy, setBusy] = useState(false);
-  const change = async (s: Status) => {
+  const run = async (action: Promise<void>) => {
     setBusy(true);
-    await onStatus(b, s);
+    await action;
     setBusy(false);
   };
+  const change = (s: Status) => run(onStatus(b, s));
   const next = NEXT[b.status];
   const late = b.status === 'booked' && b.date < today;
   return (
@@ -217,12 +236,15 @@ function Order({ b, today, onStatus }: { b: Booking; today: string; onStatus: (b
           <MessageCircle className="h-5 w-5" aria-hidden /> Message
         </a>
         {b.status !== 'cancelled' && (
-          <label className="ml-auto flex items-center gap-2 text-sm">Change to
+          <label className="flex items-center gap-2 text-sm sm:ml-auto">Change to
             <select className="field w-auto py-2" value={b.status} disabled={busy} onChange={(e) => change(e.target.value as Status)}>
               {[...STATUSES, ...(b.status === 'collected' ? [] : (['cancelled'] as const))].map((s) => <option key={s} value={s}>{LABEL[s]}</option>)}
             </select>
           </label>
         )}
+        <button type="button" disabled={busy} className={`flex items-center gap-2 px-2 py-3 font-semibold text-red-700 hover:underline ${b.status === 'cancelled' ? 'ml-auto' : 'ml-auto sm:ml-0'}`} onClick={() => run(onDelete(b))}>
+          <Trash2 className="h-5 w-5" aria-hidden /> Delete
+        </button>
       </div>
     </li>
   );

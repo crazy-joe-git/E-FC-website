@@ -164,5 +164,20 @@ export function createDemoApi(storage: Pick<Storage, 'getItem' | 'setItem'>, now
       b.status = status;
       save(data);
     },
+
+    async deleteBooking(id) {
+      const data = load();
+      const b = data.bookings.find((x) => x.id === id);
+      if (!b) return;
+      // The same rules as delete_booking in the database.
+      data.rewards = data.rewards.filter((r) => r.earnedBy !== id && !(r.usedBy === id && b.status === 'collected'));
+      for (const r of data.rewards) if (r.usedBy === id) r.usedBy = null;
+      data.bookings = data.bookings.filter((x) => x.id !== id);
+      const code = data.codes[b.phone];
+      if (!data.bookings.some((x) => x.phone === b.phone || x.usedCode === code) && !data.rewards.some((r) => r.ownerPhone === b.phone)) {
+        delete data.codes[b.phone];
+      }
+      save(data);
+    },
   };
 }

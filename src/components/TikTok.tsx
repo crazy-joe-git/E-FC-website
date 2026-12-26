@@ -30,12 +30,12 @@ export default function TikTok() {
   }, []);
 
   return (
-    <section id="tiktok" className="bg-navy-900 py-16 sm:py-24">
+    <section id="tiktok" className="bg-navy-900 pb-16 pt-6 sm:pb-24">
       <div className="wrap grid items-center gap-10 lg:grid-cols-[1fr_1.6fr]">
         <div>
           <h2 className="display text-4xl sm:text-5xl">Watch us work</h2>
           <p className="mt-5 max-w-md text-lg text-ice/85">Real pairs, really cleaned. Swipe through our newest videos and press one to watch it.</p>
-          <a href={BUSINESS.tiktokUrl} target="_blank" rel="noreferrer" className="btn-main mt-7">Follow us on TikTok</a>
+          <a href={BUSINESS.tiktokUrl} target="_blank" rel="noreferrer" className="btn-line mt-7">Follow us on TikTok</a>
         </div>
         <iframe
           ref={frame}
