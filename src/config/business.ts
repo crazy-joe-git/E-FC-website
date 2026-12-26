@@ -49,13 +49,23 @@ export const SLOTS_BY_WEEKDAY: Record<number, string[]> = {
   0: [], 1: WEEKDAY, 2: WEEKDAY, 3: WEEKDAY, 4: WEEKDAY, 5: WEEKDAY, 6: SATURDAY,
 };
 
-/** PLACEHOLDER: public holidays and leave days, like '2027-01-01'. Nobody can book on these. */
+/**
+ * Public holidays are worked out automatically (src/lib/holidays.ts): closed on these
+ * two, and mornings only on the rest. Month-day: Christmas Day and New Year's Day.
+ */
+export const CLOSED_HOLIDAYS = ['12-25', '01-01'];
+/** On other public holidays, only slots that finish by this time can be booked. */
+export const HALF_DAY_END = '12:00';
+
+/** Extra days off, such as leave, like '2027-02-15'. Nobody can book on these. */
 export const CLOSED_DATES: string[] = [];
 
 export const HOURS = [
   { day: 'Monday to Friday', time: '09:00 to 17:00' },
   { day: 'Saturday', time: '09:00 to 15:00' },
   { day: 'Sunday', time: 'Closed (WhatsApp only)' },
+  { day: 'Public holidays', time: '09:00 to 12:00' },
+  { day: "Christmas Day and New Year's Day", time: 'Closed' },
 ];
 
 /** PLACEHOLDER: replace with real areas and fee. */

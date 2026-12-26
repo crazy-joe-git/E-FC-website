@@ -1,11 +1,12 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { addDays, todaySA, weekday } from '@/lib/dates';
+import { opening } from '@/lib/holidays';
 import { ADMIN, createDatabase, STRANGER } from './create-database';
 
 let db: PGlite;
 
-async function as<T>(role: 'anon' | 'authenticated', uid: string, sql: string, params: unknown[] = []) {
+async function as<T>(role: 'anon' | 'authenticated' | 'service_role', uid: string, sql: string, params: unknown[] = []) {
   await db.exec(`set test.uid = '${uid}'; set role ${role};`);
   try {
     return (await db.query<T>(sql, params)).rows;
@@ -14,9 +15,10 @@ async function as<T>(role: 'anon' | 'authenticated', uid: string, sql: string, p
   }
 }
 
+/** The next Monday that isn't a public holiday, so these tests pass all year. */
 const nextMonday = () => {
   let d = addDays(todaySA(), 1);
-  while (weekday(d) !== 1) d = addDays(d, 1);
+  while (weekday(d) !== 1 || opening(d) !== 'normal') d = addDays(d, 1);
   return d;
 };
 
@@ -46,7 +48,7 @@ beforeAll(async () => {
 }, 60_000);
 
 beforeEach(async () => {
-  await db.exec('truncate public.referral_rewards, public.bookings, public.customers');
+  await db.exec('truncate private.booking_alerts, public.referral_rewards, public.bookings, public.customers');
 });
 
 describe('privacy', () => {
@@ -101,7 +103,7 @@ describe('booking rules', () => {
     const monday = nextMonday();
     await expect(book({ date: addDays(monday, 6) })).rejects.toThrow('closed'); // Sunday
     await expect(book({ date: addDays(monday, 5), slot: '15:00 - 16:00' })).rejects.toThrow('closed'); // Saturday
-    await expect(book({ date: addDays(monday, -14) })).rejects.toThrow('closed');
+    await expect(book({ date: addDays(todaySA(), -1) })).rejects.toThrow('closed');
     await expect(book({ date: addDays(monday, 28) })).rejects.toThrow('closed');
   });
   it('refuses closed dates', async () => {
@@ -154,5 +156,63 @@ describe('referrals', () => {
     await expect(book({ code, slot: '11:00 - 12:00' })).rejects.toThrow('bad_code');
     await setStatus(spent.reference, 'cancelled');
     expect(await check(code, '0820000001')).toBe('reward');
+  });
+});
+
+describe('public holidays', () => {
+  it('agrees with the website on every day for 15 years', async () => {
+    const { rows } = await db.query<{ d: string; kind: string }>(
+      "select to_char(d, 'YYYY-MM-DD') d, private.opening(d::date) kind from generate_series('2026-01-01'::date, '2040-12-31', '1 day') d");
+    expect(rows).toHaveLength(5479);
+    expect(rows.filter((r) => r.kind !== opening(r.d))).toEqual([]);
+  });
+  it('is closed on Christmas and New Year, and mornings only on other holidays', async () => {
+    const slots = async (d: string) =>
+      (await db.query<{ s: string }>('select s from private.slots_on($1) s order by s', [d])).rows.map((r) => r.s);
+    expect(await slots('2026-12-25')).toEqual([]);
+    expect(await slots('2027-01-01')).toEqual([]);
+    expect(await slots('2027-03-26')).toEqual(['09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00']);
+    expect(await slots('2027-03-30')).toHaveLength(6);
+  });
+});
+
+describe('booking alerts', () => {
+  const claim = async (token: string) =>
+    (await as<{ r: Record<string, unknown> | null }>('service_role', '', 'select public.claim_booking_alert($1) r', [token]))[0].r;
+  const lastToken = async () =>
+    (await db.query<{ token: string }>('select token from private.booking_alerts')).rows[0].token;
+
+  it('tells the owner, once, about a new booking', async () => {
+    await db.exec('truncate net.calls');
+    const b = await book();
+    const token = await lastToken();
+    expect((await db.query('select body from net.calls')).rows).toEqual([{ body: { token } }]);
+    expect(await claim(token)).toMatchObject({ to: ['owner@example.com'], reference: b.reference, total: 120 });
+    expect(await claim(token)).toBeNull(); // already being sent
+    await as('service_role', '', 'select public.finish_booking_alert($1)', [token]);
+    await db.exec("update private.booking_alerts set claimed_at = now() - interval '1 hour', created_at = now() - interval '1 hour'");
+    expect(await claim(token)).toBeNull(); // already sent
+    await db.exec('truncate net.calls; select private.retry_booking_alerts()');
+    expect((await db.query('select * from net.calls')).rows).toEqual([]);
+  });
+  it('tries again when an email was not sent', async () => {
+    await book();
+    await db.exec("update private.booking_alerts set created_at = now() - interval '1 hour'; truncate net.calls; select private.retry_booking_alerts()");
+    expect((await db.query('select * from net.calls')).rows).toHaveLength(1);
+  });
+  it('never blocks a booking when alerts are broken', async () => {
+    await db.exec('alter table private.booking_alerts rename to hidden');
+    try {
+      expect((await book()).reference).toMatch(/^EFC-/);
+    } finally {
+      await db.exec('alter table private.hidden rename to booking_alerts');
+    }
+  });
+  it.each(['anon', 'authenticated'] as const)('%s cannot use the alert functions', async (role) => {
+    await book();
+    const token = await lastToken();
+    await expect(as(role, STRANGER, 'select public.claim_booking_alert($1)', [token])).rejects.toThrow(/permission denied/);
+    await expect(as(role, STRANGER, 'select public.finish_booking_alert($1)', [token])).rejects.toThrow(/permission denied/);
+    await expect(as(role, STRANGER, 'select * from private.booking_alerts')).rejects.toThrow(/permission denied/);
   });
 });

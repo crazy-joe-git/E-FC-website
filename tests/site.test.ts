@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bookableDates, openSlots, todaySA } from '@/lib/dates';
+import { bookableDates, openSlots, slotsOn, todaySA } from '@/lib/dates';
+import { opening } from '@/lib/holidays';
 import { normalizePhone } from '@/lib/phone';
 import { quote } from '@/lib/pricing';
 import { createDemoApi } from '@/lib/api/demo';
@@ -14,7 +15,7 @@ vi.mock('@/config/business', async (original) => {
     SERVICES: [service('normal', 80), service('deep', 120), service('suede', 30), service('fragrance', 60, false)],
     MATERIALS: ['Canvas'],
     REFERRAL_PERCENT: 15, BOOKINGS_PER_SLOT: 3, MAX_PAIRS: 10, BOOKING_WINDOW_DAYS: 21, MAX_OPEN_BOOKINGS: 3,
-    CLOSED_DATES: [],
+    CLOSED_DATES: [], CLOSED_HOLIDAYS: ['12-25', '01-01'], HALF_DAY_END: '12:00',
     SLOTS_BY_WEEKDAY: { 0: [], 1: slots, 2: slots, 3: slots, 4: slots, 5: slots, 6: slots.slice(0, 5) },
   };
 });
@@ -49,6 +50,17 @@ describe('dates', () => {
   });
   it('offers nothing on a closed date', () => {
     expect(openSlots(MONDAY, NOW, [MONDAY])).toEqual([]);
+  });
+  it('knows the 2027 public holidays', () => {
+    const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
+    expect(days.filter((d) => opening(d) === 'closed')).toEqual(['2027-01-01', '2027-12-25']);
+    expect(days.filter((d) => opening(d) === 'half')).toEqual([
+      '2027-03-21', '2027-03-22', '2027-03-26', '2027-03-29', '2027-04-27', '2027-05-01', '2027-06-16',
+      '2027-08-09', '2027-09-24', '2027-12-16', '2027-12-26', '2027-12-27',
+    ]);
+    expect(slotsOn('2027-01-01')).toEqual([]);
+    expect(slotsOn('2027-03-26')).toEqual(['09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00']);
+    expect(slotsOn('2027-03-21')).toEqual([]); // a Sunday
   });
   it('hides times that have started today', () => {
     expect(openSlots('2027-01-08', NOW)[0]).toBe('11:00 - 12:00');

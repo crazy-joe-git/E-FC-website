@@ -28,8 +28,8 @@ Prices and hours must also be changed in the database. See [SETUP.md](SETUP.md).
 npm install
 npm run dev         # test mode on your computer
 npm test            # booking rules and database security
-npm run build:demo  # what gets published now
-npm run build       # live version, needs .env (see .env.example)
+npm run build:demo  # practice version, bookings stay in the browser
+npm run build       # live version, what gets published
 ```
 
 React, TypeScript, Vite and Tailwind, with Supabase for the live database.

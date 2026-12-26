@@ -1,9 +1,10 @@
 import { Loader2, MessageCircle, Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { BUSINESS, MATERIALS, MAX_PAIRS, PICKUP_NOTE, REFERRAL_PERCENT } from '@/config/business';
+import { BUSINESS, HALF_DAY_END, MATERIALS, MAX_PAIRS, PICKUP_NOTE, REFERRAL_PERCENT } from '@/config/business';
 import { ApiError, errorText, getApi, type BookingInput, type CodeResult, type Confirmation, type Method } from '@/lib/api';
 import { useBasket } from '@/lib/basket';
 import { bookableDates, dayParts, formatDate } from '@/lib/dates';
+import { opening } from '@/lib/holidays';
 import { normalizePhone } from '@/lib/phone';
 import { quote, rand } from '@/lib/pricing';
 import { serviceNames, whatsappBooking, whatsappShareCode, whatsappUs } from '@/lib/whatsapp';
@@ -189,6 +190,7 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
             </Choices>
             {date && (
               <Choices legend="Time" field="slot" error={show('slot')}>
+                {opening(date) === 'half' && <p className="mb-3">Public holiday: we close at {HALF_DAY_END}.</p>}
                 {slots === 'loading' ? (
                   <p className="flex min-h-[48px] items-center gap-2"><Loader2 className="h-5 w-5 animate-spin" aria-hidden /> Checking free times</p>
                 ) : slots === 'failed' ? (

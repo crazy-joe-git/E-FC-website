@@ -28,8 +28,9 @@ export default function Contact() {
             ))}
           </dl>
         </div>
-        <div className="mt-14 border-t border-white/20 pt-8">
-          <p className="text-ice/85">© {new Date().getFullYear()} {BUSINESS.name}</p>
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-white/20 pt-6 text-ice/85">
+          <p>© {new Date().getFullYear()} {BUSINESS.name}</p>
+          <a href="./admin/" className="py-3 underline underline-offset-4 hover:text-white">Owner login</a>
         </div>
       </div>
     </footer>

@@ -4,9 +4,9 @@ These steps were completed on 26 December 2026 and the site is live. They are ke
 
 ## 1. The database (done)
 
-The Supabase project is called **E-FC website**. It was set up from `supabase/migrations/20261225000000_initial_schema.sql`. Its address and public key are in `.env.production`.
+The Supabase project is called **E-FC website**. It was set up from the files in `supabase/migrations`, in order. Its address and public key are in `.env.production`.
 
-To start again with another project: create it at supabase.com, paste that whole file into **SQL Editor**, press **Run**, then change the two values in `.env.production`. Use the **publishable** key there. **Never** put the `service_role` or secret key in this repository.
+To start again with another project: create it at supabase.com, paste each file into **SQL Editor** in order and press **Run**, then change the two values in `.env.production` and the project address in the `booking_alerts` migration. Use the **publishable** key there. **Never** put the `service_role` or secret key in this repository.
 
 ## 2. Create the owner's login
 
@@ -29,6 +29,14 @@ In `.github/workflows/deploy.yml`, change `SITE_MODE: test` to `SITE_MODE: live`
 3. Open `/admin/` in a private window: it must ask for a password.
 4. Track the booking with its reference and phone number, then cancel it.
 
+## Email alerts for new bookings
+
+Each new booking emails every owner login. The database calls the `booking-alert` function (`supabase/functions/booking-alert`), which sends the email through resend.com.
+
+It needs one secret, `RESEND_API_KEY`, saved in Supabase under **Edge Functions > Secrets**, never in this repository. Until a web address is verified with Resend, it only delivers to the email address the Resend account was opened with, so that must match the owner login.
+
+Unsent alerts are retried every 10 minutes for three days. If emails stop, open **Edge Functions > booking-alert > Logs** in Supabase.
+
 ## Changing prices and hours
 
 The website shows prices from `src/config/business.ts`, but the database decides the final price. Change **both**. For example:
@@ -36,8 +44,10 @@ The website shows prices from `src/config/business.ts`, but the database decides
 ```sql
 update public.services set price = 90 where id = 'normal';
 update public.booking_settings set bookings_per_slot = 5;
-insert into public.closed_dates (day) values ('2027-01-01');
+insert into public.closed_dates (day) values ('2027-02-15');
 ```
+
+Public holidays need no dates: Christmas Day and New Year's Day are closed, and the others are open until 12:00. The rule is in `src/lib/holidays.ts` and, for the database, in the `public_holidays` migration.
 
 ## The old site
 
