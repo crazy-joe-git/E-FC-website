@@ -9,7 +9,7 @@ Booking site for Eman's Footwear Cleaning, Durban. Customers choose services, se
 | What | File |
 |---|---|
 | Prices, hours, slots, closed dates, pickup note, address, phone | `src/config/business.ts` |
-| Questions, reviews, before/after photos | `src/config/content.ts` |
+| TikTok videos, questions, reviews, before/after photos | `src/config/content.ts` |
 | WhatsApp messages | `src/lib/whatsapp.ts` |
 
 ### Editing without any tools
