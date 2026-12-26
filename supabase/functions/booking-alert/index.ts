@@ -4,7 +4,7 @@
 
 type Booking = {
   to: string[] | null; reference: string; name: string; phone: string; date: string; slot: string;
-  method: 'dropoff' | 'pickup'; address: string; materials: string[]; notes: string;
+  method: 'dropoff' | 'pickup'; address: string; notes: string;
   order: string[]; discount: number; total: number;
 };
 
@@ -44,7 +44,6 @@ function emailFor(b: Booking) {
     `WhatsApp: https://wa.me/27${b.phone.slice(1)}`,
     '',
     ...b.order,
-    `Made of: ${b.materials.join(', ')}`,
     `Total: R${b.total}${b.discount ? ` after R${b.discount} referral discount` : ''}${b.method === 'pickup' ? ', plus the pickup fee' : ''}`,
     ...(b.notes ? ['', `Customer's notes: ${b.notes}`] : []),
     '',

@@ -13,7 +13,6 @@ vi.mock('@/config/business', async (original) => {
   return {
     ...(await original<typeof import('@/config/business')>()),
     SERVICES: [service('deep', 120), service('normal', 80), service('suede', 30), service('fragrance', 60)],
-    MATERIALS: ['Canvas'],
     REFERRAL_PERCENT: 15, BOOKINGS_PER_SLOT: 3, MAX_QUANTITY: 10, BOOKING_WINDOW_DAYS: 21, MAX_OPEN_BOOKINGS: 3,
     CLOSED_DATES: [], CLOSED_HOLIDAYS: ['12-25', '01-01'], HALF_DAY_END: '12:00',
     SLOTS_BY_WEEKDAY: { 0: [], 1: slots, 2: slots, 3: slots, 4: slots, 5: slots, 6: slots.slice(0, 5) },
@@ -26,7 +25,7 @@ const MONDAY = '2027-01-11';
 
 const input = (over: Partial<BookingInput> = {}): BookingInput => ({
   name: 'Thandi M', phone: '0820000001', date: MONDAY, slot: '09:00 - 10:00', method: 'dropoff',
-  address: '', items: { deep: 1 }, materials: ['Canvas'], notes: '', code: '', ...over,
+  address: '', items: { deep: 1 }, notes: '', code: '', ...over,
 });
 
 describe('pricing', () => {

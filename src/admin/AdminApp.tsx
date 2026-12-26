@@ -199,7 +199,6 @@ function Order({ b, today, onStatus }: { b: Booking; today: string; onStatus: (b
               <li key={l.service.id}><span className="font-semibold tabular-nums">{l.quantity} x</span> {l.service.name}</li>
             ))}
           </ul>
-          <p className="text-navy-900/80">{b.materials.join(', ')}</p>
           {b.notes && <p className="mt-1 whitespace-pre-line border-l-4 border-electric-400 pl-3">{b.notes}</p>}
         </div>
         <div className="md:text-right">

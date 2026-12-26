@@ -14,7 +14,6 @@ export type BookingInput = {
   method: Method;
   address: string;
   items: Items;
-  materials: string[];
   notes: string;
   code: string;
 };
@@ -49,7 +48,6 @@ export type Booking = {
   method: Method;
   address: string;
   items: Items;
-  materials: string[];
   notes: string;
   subtotal: number;
   discount: number;

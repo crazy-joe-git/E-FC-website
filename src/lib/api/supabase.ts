@@ -30,7 +30,7 @@ export function createSupabaseApi(): Api {
     createBooking: (b) =>
       call('create_booking', {
         p_name: b.name, p_phone: b.phone, p_date: b.date, p_slot: b.slot, p_method: b.method,
-        p_address: b.address, p_items: b.items, p_materials: b.materials,
+        p_address: b.address, p_items: b.items,
         p_notes: b.notes, p_code: b.code,
       }),
     track: (reference, phone) => call('track_booking', { p_reference: reference, p_phone: phone }),
@@ -53,7 +53,7 @@ export function createSupabaseApi(): Api {
       const { data, error } = await db
         .from('bookings')
         .select(
-          'id, reference, status, name:client_name, phone, date:booking_date, slot, method, address, items, materials, notes, subtotal, discount, total, createdAt:created_at',
+          'id, reference, status, name:client_name, phone, date:booking_date, slot, method, address, items, notes, subtotal, discount, total, createdAt:created_at',
         )
         .order('booking_date', { ascending: false })
         .limit(1000);

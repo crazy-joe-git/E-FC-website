@@ -1,6 +1,6 @@
 import { Loader2, MessageCircle } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { BUSINESS, HALF_DAY_END, MATERIALS, PICKUP_NOTE, REFERRAL_PERCENT } from '@/config/business';
+import { BUSINESS, HALF_DAY_END, PICKUP_NOTE, REFERRAL_PERCENT } from '@/config/business';
 import { ApiError, errorText, getApi, type BookingInput, type CodeResult, type Confirmation, type Method } from '@/lib/api';
 import { useBasket } from '@/lib/basket';
 import { bookableDates, dayParts, formatDate } from '@/lib/dates';
@@ -28,7 +28,6 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
   const { items, clear, setMyCode, setSummaryInView } = useBasket();
   const [dates] = useState(() => bookableDates());
 
-  const [materials, setMaterials] = useState<string[]>([]);
   const [method, setMethod] = useState<Method>('dropoff');
   const [address, setAddress] = useState('');
   const [date, setDate] = useState('');
@@ -89,7 +88,6 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
 
   const problems = {
     services: price.lines.length ? '' : 'Choose at least one service.',
-    materials: materials.length ? '' : 'Choose what your shoes are made of, or "Not sure".',
     address: method === 'pickup' && address.trim().length < 5 ? 'Enter the address we should collect from.' : '',
     date: date ? '' : 'Choose a day.',
     slot: slot ? '' : 'Choose a time.',
@@ -109,7 +107,7 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
       el?.querySelector<HTMLElement>('input, textarea, a')?.focus({ preventScroll: true });
       return;
     }
-    const input: BookingInput = { name: name.trim(), phone, date, slot, method, address, items, materials, notes, code: trimmedCode };
+    const input: BookingInput = { name: name.trim(), phone, date, slot, method, address, items, notes, code: trimmedCode };
     setSending(true);
     try {
       const result = await (await getApi()).createBooking(input);
@@ -129,24 +127,6 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
       <h2 className="display text-4xl sm:text-5xl">Book your slot</h2>
       <form ref={form} onSubmit={submit} noValidate className="mt-10 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
         <div className="min-w-0 space-y-12">
-          <Group title="Your shoes">
-            <Choices legend="What are they made of?" field="materials" error={show('materials')}>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-                {MATERIALS.map((m) => (
-                  <label key={m} className="choice">
-                    <input
-                      type="checkbox"
-                      className="sr-only"
-                      checked={materials.includes(m)}
-                      onChange={() => setMaterials((x) => (x.includes(m) ? x.filter((y) => y !== m) : [...x, m]))}
-                    />
-                    {m}
-                  </label>
-                ))}
-              </div>
-            </Choices>
-          </Group>
-
           <Group title="When and how">
             <Choices legend="How will we get your shoes?">
               <div className="grid gap-2 sm:grid-cols-2">

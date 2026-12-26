@@ -1,4 +1,4 @@
-import { BOOKINGS_PER_SLOT, MATERIALS, MAX_OPEN_BOOKINGS, MAX_QUANTITY, SERVICES } from '@/config/business';
+import { BOOKINGS_PER_SLOT, MAX_OPEN_BOOKINGS, MAX_QUANTITY, SERVICES } from '@/config/business';
 import { openSlots } from '@/lib/dates';
 import { normalizePhone } from '@/lib/phone';
 import { quote } from '@/lib/pricing';
@@ -68,9 +68,8 @@ export function createDemoApi(storage: Pick<Storage, 'getItem' | 'setItem'>, now
       const name = input.name.trim();
       const address = input.address.trim();
       const items = Object.entries(input.items);
-      const materials = MATERIALS.filter((m) => input.materials.includes(m)) as string[];
       if (
-        !phone || name.length < 2 || !items.length || !materials.length ||
+        !phone || name.length < 2 || !items.length ||
         items.some(([id, n]) => !SERVICES.some((s) => s.id === id) || !Number.isInteger(n) || n < 1 || n > MAX_QUANTITY) ||
         (input.method === 'pickup' && address.length < 5)
       ) {
@@ -92,7 +91,7 @@ export function createDemoApi(storage: Pick<Storage, 'getItem' | 'setItem'>, now
         id: crypto.randomUUID(),
         reference: randomCode('EFC-', 6),
         status: 'booked',
-        name, phone, materials,
+        name, phone,
         items: input.items,
         date: input.date,
         slot: input.slot,

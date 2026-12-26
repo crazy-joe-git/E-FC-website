@@ -44,8 +44,6 @@ export const SERVICE_GROUPS: { title: string; services: Service[] }[] = [
 
 export const SERVICES: Service[] = SERVICE_GROUPS.flatMap((g) => g.services);
 
-export const MATERIALS = ['Canvas', 'Leather', 'Suede', 'Mesh', 'Not sure'] as const;
-
 /** Percentage off for a friend's first booking, and for the referrer's reward. */
 export const REFERRAL_PERCENT = 15;
 

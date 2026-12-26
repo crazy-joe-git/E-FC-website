@@ -26,12 +26,13 @@ type Result = { reference: string; total: number; discount: number; personalCode
 const book = async (over: Record<string, unknown> = {}) => {
   const b = {
     name: 'Thandi M', phone: '0820000001', date: nextMonday(), slot: '09:00 - 10:00', method: 'dropoff', address: '',
-    items: { deep: 1 }, materials: ['Canvas'], notes: '', code: '', ...over,
+    items: { deep: 1 }, notes: '', code: '', ...over,
   };
   const rows = await as<{ r: Result }>(
     'anon', '',
-    'select public.create_booking($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10) r',
-    [b.name, b.phone, b.date, b.slot, b.method, b.address, JSON.stringify(b.items), b.materials, b.notes, b.code],
+    `select public.create_booking(p_name => $1, p_phone => $2, p_date => $3, p_slot => $4, p_method => $5, p_address => $6,
+      p_items => $7::jsonb, p_notes => $8, p_code => $9) r`,
+    [b.name, b.phone, b.date, b.slot, b.method, b.address, JSON.stringify(b.items), b.notes, b.code],
   );
   return rows[0].r;
 };
@@ -139,7 +140,7 @@ describe('booking rules', () => {
   });
   it.each([{ phone: '123' }, { name: ' ' }, { items: {} }, { items: null }, { items: [] }, { items: 'deep' }, { items: { deep: 0 } }, { items: { deep: -1 } },
     { items: { deep: 11 } }, { items: { deep: 1.5 } }, { items: { deep: null } }, { items: { deep: 1, 'free-stuff': 1 } },
-    { method: 'pickup', address: '' }, { materials: [] }])(
+    { method: 'pickup', address: '' }])(
     'refuses %o', async (over) => {
       await expect(book(over)).rejects.toThrow('invalid_details');
     },
