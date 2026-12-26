@@ -8,13 +8,17 @@ import { whatsappUs } from '@/lib/whatsapp';
 export default function MobileBar() {
   const { items, summaryInView } = useBasket();
   const count = countItems(items);
+  const [atServices, setAtServices] = useState(false);
   const [atBooking, setAtBooking] = useState(false);
 
   useEffect(() => {
-    const target = document.getElementById('book');
-    if (!target) return;
-    const seen = new IntersectionObserver(([e]) => setAtBooking(e.isIntersecting));
-    seen.observe(target);
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.target.id === 'book' ? setAtBooking : setAtServices)(e.isIntersecting);
+    });
+    for (const id of ['services', 'book']) {
+      const section = document.getElementById(id);
+      if (section) seen.observe(section);
+    }
     return () => seen.disconnect();
   }, []);
 
@@ -27,12 +31,13 @@ export default function MobileBar() {
             <span className="display text-2xl">{rand(quote(items, false).total)}</span>
             <span className="ml-2 text-sm text-ice/85">{count} {count === 1 ? 'item' : 'items'}</span>
           </p>
-          <a href={atBooking ? '#order' : '#book'} className="btn-main">{atBooking ? 'View order' : 'Continue'}</a>
+          <a href={atBooking ? '#order' : '#book'} className="btn-main">{atBooking ? 'View order' : 'Pick a time'}</a>
         </div>
       </div>
     );
   }
-  if (atBooking) return null;
+  // It would cover the + buttons on a phone.
+  if (atServices || atBooking) return null;
   return (
     <a
       href={whatsappUs()}

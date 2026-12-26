@@ -2,8 +2,8 @@ import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import Logo from './Logo';
 
+// Booking always starts at the services, so "Book now" goes there and not to the form.
 const LINKS = [
-  { href: '#services', label: 'Services and prices' },
   { href: '#tiktok', label: 'What we do' },
   { href: '#track', label: 'Track my order' },
   { href: '#faq', label: 'Questions' },
@@ -22,7 +22,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a href="#book" className="btn-main hidden px-5 sm:inline-flex">Book now</a>
+          <a href="#services" className="btn-main hidden px-5 sm:inline-flex">Book now</a>
           <button
             type="button"
             className="grid h-12 w-12 place-items-center rounded-lg hover:bg-white/10 lg:hidden"
@@ -37,7 +37,11 @@ export default function Header() {
       </div>
       {open && (
         <nav id="mobile-menu" aria-label="Main" className="border-t border-white/10 pb-4 lg:hidden">
-          {[...LINKS, { href: '#book', label: 'Book now' }].map((l) => (
+          <div className="wrap pb-2 pt-4">
+            <a href="#services" onClick={() => setOpen(false)} className="btn-main w-full">Book now</a>
+            <p className="mt-2 text-center text-ice/85">See prices, choose your clean, pick a time</p>
+          </div>
+          {LINKS.map((l) => (
             <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="wrap block py-3 text-lg font-semibold">
               {l.label}
             </a>

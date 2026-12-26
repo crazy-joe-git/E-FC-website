@@ -124,7 +124,14 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
 
   return (
     <>
+      <p className="mb-2 font-semibold text-navy-700">Step 2 of 2</p>
       <h2 className="display text-4xl sm:text-5xl">Book your slot</h2>
+      {price.lines.length === 0 && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-navy-900 p-5 text-ice" data-testid="choose-first">
+          <p className="text-lg font-semibold">Choose your clean first, then pick your time here.</p>
+          <a href="#services" className="btn-main">Choose your clean</a>
+        </div>
+      )}
       <form ref={form} onSubmit={submit} noValidate className="mt-10 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
         <div className="min-w-0 space-y-12">
           <Group title="When and how">

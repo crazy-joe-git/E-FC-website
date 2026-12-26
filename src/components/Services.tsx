@@ -12,6 +12,7 @@ export default function Services() {
   return (
     <section id="services" className="bg-navy-800 py-16 sm:py-24">
       <div className="wrap">
+        <p className="mb-2 font-semibold text-electric-300">Step 1 of 2</p>
         <h2 className="display text-4xl sm:text-5xl">Choose your clean</h2>
         <p className="mt-4 max-w-xl text-lg text-ice/85">Press + for each pair. Two deep cleans and a normal one? Add 2 and 1.</p>
         {SERVICE_GROUPS.map((g) => (
