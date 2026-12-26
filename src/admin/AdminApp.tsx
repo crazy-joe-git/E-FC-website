@@ -4,8 +4,8 @@ import Logo from '@/components/Logo';
 import { DEMO, errorText, getApi, STATUSES, type Booking, type Status } from '@/lib/api';
 import { formatDate, todaySA } from '@/lib/dates';
 import { formatPhone, toInternational } from '@/lib/phone';
-import { rand } from '@/lib/pricing';
-import { serviceNames, whatsappCustomer } from '@/lib/whatsapp';
+import { quote, rand } from '@/lib/pricing';
+import { whatsappCustomer } from '@/lib/whatsapp';
 
 const LABEL: Record<Status, string> = {
   booked: 'Booked', received: 'Received', cleaning: 'Cleaning', ready: 'Ready', collected: 'Collected', cancelled: 'Cancelled',
@@ -194,7 +194,12 @@ function Order({ b, today, onStatus }: { b: Booking; today: string; onStatus: (b
           {b.address && <p>{b.address}</p>}
         </div>
         <div>
-          <p>{b.pairs} {b.pairs === 1 ? 'pair' : 'pairs'} ({b.materials.join(', ')}): {serviceNames(b.services)}</p>
+          <ul>
+            {quote(b.items, false).lines.map((l) => (
+              <li key={l.service.id}><span className="font-semibold tabular-nums">{l.quantity} x</span> {l.service.name}</li>
+            ))}
+          </ul>
+          <p className="text-navy-900/80">{b.materials.join(', ')}</p>
           {b.notes && <p className="mt-1 whitespace-pre-line border-l-4 border-electric-400 pl-3">{b.notes}</p>}
         </div>
         <div className="md:text-right">

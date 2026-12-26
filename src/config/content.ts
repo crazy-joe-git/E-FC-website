@@ -23,11 +23,11 @@ export const FAQ = [
   },
   {
     q: 'Is the price per pair?',
-    a: 'Yes, every shoe service is priced per pair. The car fragrance is charged once per order.',
+    a: 'Yes. Choose how many of each service you need: 2 x Deep Cleaning means two pairs get a deep clean. The car fragrance is priced each too.',
   },
   {
     q: 'Can I combine services?',
-    a: 'Yes. Tick everything you need and the total updates as you go. If your pairs need different things, say so in the notes.',
+    a: 'Yes. Add any mix, such as two deep cleans and one normal clean, and the total updates as you go. Use the notes to tell us which pair gets what.',
   },
   {
     q: 'How does the referral discount work?',

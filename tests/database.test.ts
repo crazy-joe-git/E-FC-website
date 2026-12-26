@@ -26,12 +26,12 @@ type Result = { reference: string; total: number; discount: number; personalCode
 const book = async (over: Record<string, unknown> = {}) => {
   const b = {
     name: 'Thandi M', phone: '0820000001', date: nextMonday(), slot: '09:00 - 10:00', method: 'dropoff', address: '',
-    pairs: 1, materials: ['Canvas'], services: ['deep'], notes: '', code: '', ...over,
+    items: { deep: 1 }, materials: ['Canvas'], notes: '', code: '', ...over,
   };
   const rows = await as<{ r: Result }>(
     'anon', '',
-    'select public.create_booking($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) r',
-    [b.name, b.phone, b.date, b.slot, b.method, b.address, b.pairs, b.materials, b.services, b.notes, b.code],
+    'select public.create_booking($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10) r',
+    [b.name, b.phone, b.date, b.slot, b.method, b.address, JSON.stringify(b.items), b.materials, b.notes, b.code],
   );
   return rows[0].r;
 };
@@ -96,8 +96,16 @@ describe('privacy', () => {
 
 describe('booking rules', () => {
   it('sets the price itself', async () => {
-    expect((await book({ services: ['deep', 'fragrance'], pairs: 2 })).total).toBe(300);
-    await expect(book({ services: ['free-stuff'] })).rejects.toThrow('invalid_details');
+    expect((await book({ items: { deep: 2, normal: 1 } })).total).toBe(320);
+    const { rows } = await db.query('select items, services from public.bookings');
+    expect(rows).toEqual([{ items: { deep: 2, normal: 1 }, services: ['deep', 'normal'] }]);
+  });
+  it('still accepts a booking from the earlier page', async () => {
+    const rows = await as<{ r: Result }>('anon', '',
+      "select public.create_booking('Thandi','0820000001',$1,'09:00 - 10:00','dropoff','',2,array['Canvas'],array['deep','fragrance'],'','') r",
+      [nextMonday()]);
+    expect(rows[0].r.total).toBe(300);
+    expect((await db.query('select items from public.bookings')).rows).toEqual([{ items: { deep: 2, fragrance: 1 } }]);
   });
   it('refuses closed times, past dates and dates too far ahead', async () => {
     const monday = nextMonday();
@@ -129,7 +137,9 @@ describe('booking rules', () => {
     for (const slot of ['09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00']) await book({ slot });
     await expect(book({ slot: '13:00 - 14:00' })).rejects.toThrow('too_many');
   });
-  it.each([{ phone: '123' }, { name: ' ' }, { pairs: 0 }, { pairs: 11 }, { method: 'pickup', address: '' }, { materials: [] }])(
+  it.each([{ phone: '123' }, { name: ' ' }, { items: {} }, { items: null }, { items: [] }, { items: 'deep' }, { items: { deep: 0 } }, { items: { deep: -1 } },
+    { items: { deep: 11 } }, { items: { deep: 1.5 } }, { items: { deep: null } }, { items: { deep: 1, 'free-stuff': 1 } },
+    { method: 'pickup', address: '' }, { materials: [] }])(
     'refuses %o', async (over) => {
       await expect(book(over)).rejects.toThrow('invalid_details');
     },
@@ -187,7 +197,7 @@ describe('booking alerts', () => {
     const b = await book();
     const token = await lastToken();
     expect((await db.query('select body from net.calls')).rows).toEqual([{ body: { token } }]);
-    expect(await claim(token)).toMatchObject({ to: ['owner@example.com'], reference: b.reference, total: 120 });
+    expect(await claim(token)).toMatchObject({ to: ['owner@example.com'], reference: b.reference, total: 120, order: ['1 x Deep Cleaning'] });
     expect(await claim(token)).toBeNull(); // already being sent
     await as('service_role', '', 'select public.finish_booking_alert($1)', [token]);
     await db.exec("update private.booking_alerts set claimed_at = now() - interval '1 hour', created_at = now() - interval '1 hour'");

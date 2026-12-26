@@ -1,12 +1,13 @@
 import { MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useBasket } from '@/lib/basket';
-import { quote, rand } from '@/lib/pricing';
+import { countItems, quote, rand } from '@/lib/pricing';
 import { whatsappUs } from '@/lib/whatsapp';
 
-/** WhatsApp button, plus a running total on phones until the booking form is on screen. */
+/** The running order, on screen until the order summary itself is. Before that, a WhatsApp button. */
 export default function MobileBar() {
-  const { services, pairs } = useBasket();
+  const { items, summaryInView } = useBasket();
+  const count = countItems(items);
   const [atBooking, setAtBooking] = useState(false);
 
   useEffect(() => {
@@ -17,20 +18,21 @@ export default function MobileBar() {
     return () => seen.disconnect();
   }, []);
 
-  if (atBooking) return null;
-  if (services.length > 0) {
+  if (count > 0) {
+    if (summaryInView) return null;
     return (
       <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-electric-400 bg-navy-950">
         <div className="wrap flex items-center justify-between gap-4 py-3">
           <p>
-            <span className="display text-2xl">{rand(quote(services, pairs, false).total)}</span>
-            <span className="ml-2 text-sm text-ice/85">{services.length} {services.length === 1 ? 'service' : 'services'}</span>
+            <span className="display text-2xl">{rand(quote(items, false).total)}</span>
+            <span className="ml-2 text-sm text-ice/85">{count} {count === 1 ? 'item' : 'items'}</span>
           </p>
-          <a href="#book" className="btn-main">Continue</a>
+          <a href={atBooking ? '#order' : '#book'} className="btn-main">{atBooking ? 'View order' : 'Continue'}</a>
         </div>
       </div>
     );
   }
+  if (atBooking) return null;
   return (
     <a
       href={whatsappUs()}

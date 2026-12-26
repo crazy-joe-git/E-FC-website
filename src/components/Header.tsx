@@ -3,10 +3,9 @@ import { useState } from 'react';
 import Logo from './Logo';
 
 const LINKS = [
-  { href: '#services', label: 'Prices' },
+  { href: '#services', label: 'Services and prices' },
+  { href: '#tiktok', label: 'Our work' },
   { href: '#track', label: 'Track my order' },
-  { href: '#tiktok', label: 'TikTok' },
-  { href: '#referral', label: 'Refer a friend' },
   { href: '#faq', label: 'Questions' },
   { href: '#contact', label: 'Contact' },
 ];

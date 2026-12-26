@@ -4,8 +4,7 @@ import { REFERRAL_PERCENT } from '@/config/business';
 import { errorText, getApi, STATUSES, type ActiveStatus, type Tracking } from '@/lib/api';
 import { useBasket } from '@/lib/basket';
 import { formatDate } from '@/lib/dates';
-import { rand } from '@/lib/pricing';
-import { serviceNames } from '@/lib/whatsapp';
+import { itemsText, rand } from '@/lib/pricing';
 
 const STEP: Record<ActiveStatus, string> = {
   booked: 'Booked', received: 'With us', cleaning: 'Being cleaned', ready: 'Ready', collected: 'Back with you',
@@ -82,7 +81,7 @@ function Result({ t }: { t: Tracking }) {
         </ol>
       )}
       <p className="mt-6">
-        {t.reference}: {serviceNames(t.services)}, {t.pairs} {t.pairs === 1 ? 'pair' : 'pairs'}. {t.method === 'pickup' ? 'Pickup' : 'Drop-off'} {formatDate(t.date)}, {t.slot}. Total {rand(t.total)}{t.method === 'pickup' && ' plus pickup fee'}.
+        {t.reference}: {itemsText(t.items)}. {t.method === 'pickup' ? 'Pickup' : 'Drop-off'} {formatDate(t.date)}, {t.slot}. Total {rand(t.total)}{t.method === 'pickup' && ' plus pickup fee'}.
       </p>
       {t.rewards > 0 && (
         <p className="mt-3 font-semibold text-electric-300">

@@ -11,21 +11,38 @@ export type ServiceId =
 export type Service = {
   id: ServiceId;
   name: string;
+  /** Price for one: one pair of shoes, or one car fragrance. */
   price: number;
   blurb: string;
-  /** true: price x number of pairs. false: charged once per order. */
-  perPair: boolean;
+  /** A square picture in public/services, like 'deep.webp'. Without one, an icon shows. */
+  photo?: string;
 };
 
-export const SERVICES: Service[] = [
-  { id: 'normal', name: 'Normal Cleaning', price: 80, perPair: true, blurb: 'Routine maintenance for your favourite pairs.' },
-  { id: 'deep', name: 'Deep Cleaning', price: 120, perPair: true, blurb: 'Top to bottom, for heavy grime.' },
-  { id: 'unyellowing', name: 'Unyellowing Soles', price: 60, perPair: true, blurb: 'Takes yellowed soles back towards white.' },
-  { id: 'suede', name: 'Suede Restoration', price: 30, perPair: true, blurb: 'Gentle, specialised care for suede uppers.' },
-  { id: 'whiten', name: 'Whitening / Darkening', price: 30, perPair: true, blurb: 'Restores white and dark finishes.' },
-  { id: 'protector', name: 'Sneaker Protector Care', price: 30, perPair: true, blurb: 'A repellent coating against future dirt.' },
-  { id: 'fragrance', name: 'Car Fragrance', price: 60, perPair: false, blurb: 'An add-on for your ride. Charged once per order.' },
+/** The catalogue, in the order customers see it. */
+export const SERVICE_GROUPS: { title: string; services: Service[] }[] = [
+  {
+    title: 'Sneaker Cleaning',
+    services: [
+      { id: 'deep', name: 'Deep Cleaning', price: 120, photo: 'deep.webp', blurb: 'Our top-to-bottom restoration, for pairs with heavy grime.' },
+      { id: 'normal', name: 'Normal Cleaning', price: 80, photo: 'normal.webp', blurb: 'Routine maintenance, for pairs that just need freshening up.' },
+    ],
+  },
+  {
+    title: 'Sneaker Care Enhancements',
+    services: [
+      { id: 'protector', name: 'Sneaker Protector Care', price: 30, photo: 'protector.webp', blurb: 'A repellent coating against future dirt.' },
+      { id: 'suede', name: 'Suede Restoration', price: 30, blurb: 'Gentle, specialised care for suede uppers.' },
+      { id: 'unyellowing', name: 'Unyellowing Soles', price: 60, blurb: 'Takes yellowed soles back towards white.' },
+      { id: 'whiten', name: 'Whitening / Darkening', price: 30, blurb: 'Restores white and dark finishes.' },
+    ],
+  },
+  {
+    title: 'Extras',
+    services: [{ id: 'fragrance', name: 'Car Fragrance', price: 60, blurb: 'An add-on for your ride.' }],
+  },
 ];
+
+export const SERVICES: Service[] = SERVICE_GROUPS.flatMap((g) => g.services);
 
 export const MATERIALS = ['Canvas', 'Leather', 'Suede', 'Mesh', 'Not sure'] as const;
 
@@ -34,7 +51,8 @@ export const REFERRAL_PERCENT = 15;
 
 /** PLACEHOLDER: how many bookings fit in one time slot. */
 export const BOOKINGS_PER_SLOT = 3;
-export const MAX_PAIRS = 10;
+/** Most of any one service in a single order. */
+export const MAX_QUANTITY = 10;
 /** How many days ahead people can book. */
 export const BOOKING_WINDOW_DAYS = 21;
 /** Most unfinished bookings one phone number can hold at once. */

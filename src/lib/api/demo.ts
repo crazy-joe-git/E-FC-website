@@ -1,4 +1,4 @@
-import { BOOKINGS_PER_SLOT, MATERIALS, MAX_OPEN_BOOKINGS, MAX_PAIRS, SERVICES } from '@/config/business';
+import { BOOKINGS_PER_SLOT, MATERIALS, MAX_OPEN_BOOKINGS, MAX_QUANTITY, SERVICES } from '@/config/business';
 import { openSlots } from '@/lib/dates';
 import { normalizePhone } from '@/lib/phone';
 import { quote } from '@/lib/pricing';
@@ -14,7 +14,7 @@ type Data = {
   rewards: Reward[];
 };
 
-const KEY = 'efc.demo.v1';
+const KEY = 'efc.demo.v2';
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const randomCode = (prefix: string, length: number) => {
@@ -67,11 +67,11 @@ export function createDemoApi(storage: Pick<Storage, 'getItem' | 'setItem'>, now
       const phone = normalizePhone(input.phone);
       const name = input.name.trim();
       const address = input.address.trim();
-      const services = SERVICES.filter((s) => input.services.includes(s.id)).map((s) => s.id as string);
+      const items = Object.entries(input.items);
       const materials = MATERIALS.filter((m) => input.materials.includes(m)) as string[];
       if (
-        !phone || name.length < 2 || !services.length || !materials.length ||
-        !Number.isInteger(input.pairs) || input.pairs < 1 || input.pairs > MAX_PAIRS ||
+        !phone || name.length < 2 || !items.length || !materials.length ||
+        items.some(([id, n]) => !SERVICES.some((s) => s.id === id) || !Number.isInteger(n) || n < 1 || n > MAX_QUANTITY) ||
         (input.method === 'pickup' && address.length < 5)
       ) {
         throw new ApiError('invalid_details');
@@ -87,17 +87,17 @@ export function createDemoApi(storage: Pick<Storage, 'getItem' | 'setItem'>, now
       const kind = code ? resolveCode(data, code, phone) : null;
       if (kind === 'invalid') throw new ApiError('bad_code');
 
-      const price = quote(services, input.pairs, kind !== null);
+      const price = quote(input.items, kind !== null);
       const booking: StoredBooking = {
         id: crypto.randomUUID(),
         reference: randomCode('EFC-', 6),
         status: 'booked',
-        name, phone, services, materials,
+        name, phone, materials,
+        items: input.items,
         date: input.date,
         slot: input.slot,
         method: input.method,
         address: input.method === 'pickup' ? address : '',
-        pairs: input.pairs,
         notes: input.notes.trim(),
         subtotal: price.subtotal,
         discount: price.discount,
@@ -126,7 +126,7 @@ export function createDemoApi(storage: Pick<Storage, 'getItem' | 'setItem'>, now
       if (!b) return null;
       return {
         reference: b.reference, status: b.status, date: b.date, slot: b.slot, method: b.method,
-        pairs: b.pairs, services: b.services, total: b.total,
+        items: b.items, total: b.total,
         personalCode: data.codes[b.phone],
         rewards: data.rewards.filter((r) => r.ownerPhone === b.phone && !r.usedBy).length,
       };

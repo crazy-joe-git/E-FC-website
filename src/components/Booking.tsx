@@ -1,13 +1,13 @@
-import { Loader2, MessageCircle, Minus, Plus } from 'lucide-react';
+import { Loader2, MessageCircle } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { BUSINESS, HALF_DAY_END, MATERIALS, MAX_PAIRS, PICKUP_NOTE, REFERRAL_PERCENT } from '@/config/business';
+import { BUSINESS, HALF_DAY_END, MATERIALS, PICKUP_NOTE, REFERRAL_PERCENT } from '@/config/business';
 import { ApiError, errorText, getApi, type BookingInput, type CodeResult, type Confirmation, type Method } from '@/lib/api';
 import { useBasket } from '@/lib/basket';
 import { bookableDates, dayParts, formatDate } from '@/lib/dates';
 import { opening } from '@/lib/holidays';
 import { normalizePhone } from '@/lib/phone';
-import { quote, rand } from '@/lib/pricing';
-import { serviceNames, whatsappBooking, whatsappShareCode, whatsappUs } from '@/lib/whatsapp';
+import { itemsText, quote, rand } from '@/lib/pricing';
+import { whatsappBooking, whatsappShareCode, whatsappUs } from '@/lib/whatsapp';
 
 const codeFromLink = () => new URLSearchParams(window.location.search).get('code')?.toUpperCase().slice(0, 20) ?? '';
 
@@ -25,7 +25,7 @@ export default function Booking() {
 }
 
 function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
-  const { services, toggle, pairs, setPairs, setMyCode } = useBasket();
+  const { items, clear, setMyCode, setSummaryInView } = useBasket();
   const [dates] = useState(() => bookableDates());
 
   const [materials, setMaterials] = useState<string[]>([]);
@@ -45,6 +45,12 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const form = useRef<HTMLFormElement>(null);
+  const summary = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const seen = new IntersectionObserver(([e]) => setSummaryInView(e.isIntersecting));
+    if (summary.current) seen.observe(summary.current);
+    return () => { seen.disconnect(); setSummaryInView(false); };
+  }, [setSummaryInView]);
 
   const validPhone = normalizePhone(phone);
   const trimmedCode = code.trim();
@@ -79,10 +85,10 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
   }, [trimmedCode, validPhone]);
 
   const discounted = codeResult === 'friend' || codeResult === 'reward';
-  const price = quote(services, pairs, discounted);
+  const price = quote(items, discounted);
 
   const problems = {
-    services: services.length ? '' : 'Choose at least one service.',
+    services: price.lines.length ? '' : 'Choose at least one service.',
     materials: materials.length ? '' : 'Choose what your shoes are made of, or "Not sure".',
     address: method === 'pickup' && address.trim().length < 5 ? 'Enter the address we should collect from.' : '',
     date: date ? '' : 'Choose a day.',
@@ -103,13 +109,12 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
       el?.querySelector<HTMLElement>('input, textarea, a')?.focus({ preventScroll: true });
       return;
     }
-    const input: BookingInput = { name: name.trim(), phone, date, slot, method, address, pairs, materials, services, notes, code: trimmedCode };
+    const input: BookingInput = { name: name.trim(), phone, date, slot, method, address, items, materials, notes, code: trimmedCode };
     setSending(true);
     try {
       const result = await (await getApi()).createBooking(input);
       setMyCode(result.personalCode);
-      services.forEach(toggle);
-      setPairs(1);
+      clear();
       onDone({ input, result });
     } catch (err) {
       setError(errorText(err));
@@ -125,18 +130,6 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
       <form ref={form} onSubmit={submit} noValidate className="mt-10 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
         <div className="min-w-0 space-y-12">
           <Group title="Your shoes">
-            <div>
-              <p className="mb-2 font-semibold" id="pairs-label">How many pairs?</p>
-              <div className="flex items-center gap-4" role="group" aria-labelledby="pairs-label">
-                <button type="button" className="choice w-12 px-0 disabled:opacity-40" aria-label="One pair less" disabled={pairs <= 1} onClick={() => setPairs(pairs - 1)}>
-                  <Minus className="h-5 w-5" aria-hidden />
-                </button>
-                <span className="display w-10 text-center text-3xl tabular-nums" aria-live="polite">{pairs}</span>
-                <button type="button" className="choice w-12 px-0 disabled:opacity-40" aria-label="One pair more" disabled={pairs >= MAX_PAIRS} onClick={() => setPairs(pairs + 1)}>
-                  <Plus className="h-5 w-5" aria-hidden />
-                </button>
-              </div>
-            </div>
             <Choices legend="What are they made of?" field="materials" error={show('materials')}>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {MATERIALS.map((m) => (
@@ -224,13 +217,13 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
               </Input>
             </div>
             <Input label="Anything we should know? (optional)">
-              {(p) => <textarea {...p} className="field" rows={3} maxLength={500} placeholder="Stains, loose stitching, or pairs that need different things" value={notes} onChange={(e) => setNotes(e.target.value)} />}
+              {(p) => <textarea {...p} className="field" rows={3} maxLength={500} placeholder="Which pair gets which service, stains, loose stitching" value={notes} onChange={(e) => setNotes(e.target.value)} />}
             </Input>
             <p className="text-sm text-navy-900/80">We use your details only to handle your order and contact you about it.</p>
           </Group>
         </div>
 
-        <aside className="h-fit rounded-2xl bg-navy-900 p-6 text-ice sm:p-7 lg:sticky lg:top-24">
+        <aside id="order" ref={summary} className="h-fit scroll-mt-24 rounded-2xl bg-navy-900 p-6 text-ice sm:p-7 lg:sticky lg:top-24">
           <h3 className="wide text-2xl">Your order</h3>
           <div data-field="services">
             {price.lines.length === 0 ? (
@@ -242,7 +235,7 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
               <ul className="mt-4 space-y-2">
                 {price.lines.map((l) => (
                   <li key={l.service.id} className="flex justify-between gap-4">
-                    <span>{l.service.name}{l.quantity > 1 && ` x ${l.quantity}`}</span>
+                    <span>{l.quantity} x {l.service.name}</span>
                     <span className="tabular-nums">{rand(l.amount)}</span>
                   </li>
                 ))}
@@ -255,7 +248,7 @@ function BookingForm({ onDone }: { onDone: (d: Done) => void }) {
               </ul>
             )}
           </div>
-          {price.lines.length > 0 && <a href="#services" className="mt-3 inline-block text-electric-300 underline">Change services</a>}
+          {price.lines.length > 0 && <a href="#services" className="mt-3 inline-block text-electric-300 underline">Change order</a>}
 
           <label className="mt-6 block font-semibold" htmlFor="code">Referral code (optional)</label>
           <input
@@ -314,8 +307,7 @@ function Confirmed({ input, result, onAgain }: Done & { onAgain: () => void }) {
         </p>
         <dl className="mt-6 grid max-w-lg grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-lg">
           <dt>Reference</dt><dd className="wide" data-testid="reference">{result.reference}</dd>
-          <dt>Services</dt><dd>{serviceNames(input.services)}</dd>
-          <dt>Pairs</dt><dd>{input.pairs}</dd>
+          <dt>Order</dt><dd>{itemsText(input.items)}</dd>
           <dt>Total</dt><dd className="wide">{rand(result.total)}{pickup && ' plus pickup fee'}</dd>
         </dl>
         <p className="mt-6 max-w-lg">Send us the details on WhatsApp so we can reach each other. Keep your reference to track your order.</p>

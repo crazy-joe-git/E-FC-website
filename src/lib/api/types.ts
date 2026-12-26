@@ -1,3 +1,5 @@
+import type { Items } from '@/lib/pricing';
+
 export const STATUSES = ['booked', 'received', 'cleaning', 'ready', 'collected'] as const;
 export type ActiveStatus = (typeof STATUSES)[number];
 export type Status = ActiveStatus | 'cancelled';
@@ -11,9 +13,8 @@ export type BookingInput = {
   slot: string;
   method: Method;
   address: string;
-  pairs: number;
+  items: Items;
   materials: string[];
-  services: string[];
   notes: string;
   code: string;
 };
@@ -31,8 +32,7 @@ export type Tracking = {
   date: string;
   slot: string;
   method: Method;
-  pairs: number;
-  services: string[];
+  items: Items;
   total: number;
   personalCode: string;
   rewards: number;
@@ -48,9 +48,8 @@ export type Booking = {
   slot: string;
   method: Method;
   address: string;
-  pairs: number;
+  items: Items;
   materials: string[];
-  services: string[];
   notes: string;
   subtotal: number;
   discount: number;

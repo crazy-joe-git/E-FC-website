@@ -2,19 +2,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bookableDates, openSlots, slotsOn, todaySA } from '@/lib/dates';
 import { opening } from '@/lib/holidays';
 import { normalizePhone } from '@/lib/phone';
-import { quote } from '@/lib/pricing';
+import { itemsText, quote } from '@/lib/pricing';
 import { createDemoApi } from '@/lib/api/demo';
 import type { Api, BookingInput } from '@/lib/api/types';
 
 // Fixed values, so changing real prices or hours never breaks these tests.
 vi.mock('@/config/business', async (original) => {
   const slots = ['09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00', '13:00 - 14:00', '14:00 - 15:00', '15:00 - 16:00'];
-  const service = (id: string, price: number, perPair = true) => ({ id, name: id, price, perPair, blurb: '' });
+  const service = (id: string, price: number) => ({ id, name: id, price, blurb: '' });
   return {
     ...(await original<typeof import('@/config/business')>()),
-    SERVICES: [service('normal', 80), service('deep', 120), service('suede', 30), service('fragrance', 60, false)],
+    SERVICES: [service('deep', 120), service('normal', 80), service('suede', 30), service('fragrance', 60)],
     MATERIALS: ['Canvas'],
-    REFERRAL_PERCENT: 15, BOOKINGS_PER_SLOT: 3, MAX_PAIRS: 10, BOOKING_WINDOW_DAYS: 21, MAX_OPEN_BOOKINGS: 3,
+    REFERRAL_PERCENT: 15, BOOKINGS_PER_SLOT: 3, MAX_QUANTITY: 10, BOOKING_WINDOW_DAYS: 21, MAX_OPEN_BOOKINGS: 3,
     CLOSED_DATES: [], CLOSED_HOLIDAYS: ['12-25', '01-01'], HALF_DAY_END: '12:00',
     SLOTS_BY_WEEKDAY: { 0: [], 1: slots, 2: slots, 3: slots, 4: slots, 5: slots, 6: slots.slice(0, 5) },
   };
@@ -26,16 +26,17 @@ const MONDAY = '2027-01-11';
 
 const input = (over: Partial<BookingInput> = {}): BookingInput => ({
   name: 'Thandi M', phone: '0820000001', date: MONDAY, slot: '09:00 - 10:00', method: 'dropoff',
-  address: '', pairs: 1, materials: ['Canvas'], services: ['deep'], notes: '', code: '', ...over,
+  address: '', items: { deep: 1 }, materials: ['Canvas'], notes: '', code: '', ...over,
 });
 
 describe('pricing', () => {
-  it('multiplies shoe services by pairs but charges fragrance once', () => {
-    expect(quote(['normal', 'fragrance'], 3, false).total).toBe(300);
+  it('prices each service by its own quantity', () => {
+    expect(quote({ deep: 2, normal: 1 }, false).total).toBe(320);
+    expect(itemsText({ normal: 1, deep: 2 })).toBe('2 x deep, 1 x normal');
   });
   it('takes 15% off and rounds to whole rands', () => {
-    expect(quote(['suede'], 1, true)).toMatchObject({ subtotal: 30, discount: 5, total: 25 });
-    expect(quote(['deep'], 1, true).total).toBe(102);
+    expect(quote({ suede: 1 }, true)).toMatchObject({ subtotal: 30, discount: 5, total: 25 });
+    expect(quote({ deep: 1 }, true).total).toBe(102);
   });
 });
 
