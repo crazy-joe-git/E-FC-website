@@ -27,6 +27,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      # A reminder only: shows when the website and starting database values differ.
+      - run: npm run test:sync
+        continue-on-error: true
       - id: pages
         uses: actions/configure-pages@v5
       # Test mode unless the repository variable LIVE is set to true. See SETUP.md.

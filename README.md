@@ -12,7 +12,15 @@ Booking site for Eman's Footwear Cleaning, Durban. Customers choose services, se
 | Questions, reviews, before/after photos | `src/config/content.ts` |
 | WhatsApp messages | `src/lib/whatsapp.ts` |
 
-Every push to `main` is checked and published automatically.
+### Editing without any tools
+
+1. Open the file on github.com while signed in and press the pencil (**Edit this file**).
+2. Change only the part you need. Keep the quotes and commas.
+3. Press **Commit changes**. The site updates by itself in about two minutes.
+
+The **Actions** tab shows a green tick when it's published. A red cross means there is a mistake in the edit, and the site stays as it was. To undo a change, open the file's **History**.
+
+Once the site is live, prices and hours must also be changed in the database. See [SETUP.md](SETUP.md).
 
 ## Running it
 

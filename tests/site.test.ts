@@ -1,9 +1,23 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bookableDates, openSlots, todaySA } from '@/lib/dates';
 import { normalizePhone } from '@/lib/phone';
 import { quote } from '@/lib/pricing';
 import { createDemoApi } from '@/lib/api/demo';
 import type { Api, BookingInput } from '@/lib/api/types';
+
+// Fixed values, so changing real prices or hours never breaks these tests.
+vi.mock('@/config/business', async (original) => {
+  const slots = ['09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00', '13:00 - 14:00', '14:00 - 15:00', '15:00 - 16:00'];
+  const service = (id: string, price: number, perPair = true) => ({ id, name: id, price, perPair, blurb: '' });
+  return {
+    ...(await original<typeof import('@/config/business')>()),
+    SERVICES: [service('normal', 80), service('deep', 120), service('suede', 30), service('fragrance', 60, false)],
+    MATERIALS: ['Canvas'],
+    REFERRAL_PERCENT: 15, BOOKINGS_PER_SLOT: 3, MAX_PAIRS: 10, BOOKING_WINDOW_DAYS: 21, MAX_OPEN_BOOKINGS: 3,
+    CLOSED_DATES: [],
+    SLOTS_BY_WEEKDAY: { 0: [], 1: slots, 2: slots, 3: slots, 4: slots, 5: slots, 6: slots.slice(0, 5) },
+  };
+});
 
 // Friday 2027-01-08, 10:30 in Durban.
 const NOW = new Date('2027-01-08T08:30:00Z');

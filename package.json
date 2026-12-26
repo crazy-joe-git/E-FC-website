@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --exclude tests/sync.test.ts",
+    "test:sync": "vitest run tests/sync.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.0",
