@@ -2,10 +2,11 @@
 
 The site runs in test mode until these steps are done. Do them in order.
 
-## 1. Create a new database
+## 1. The database (done)
 
-1. Sign in at supabase.com and create a **new** project. Don't reuse the old site's project: its `bookings` table is set up differently.
-2. Open **SQL Editor**, paste everything from `supabase/migrations/20261225000000_initial_schema.sql`, and press **Run**. It should finish without errors.
+The Supabase project is called **E-FC website**. It was set up from `supabase/migrations/20261225000000_initial_schema.sql`. Its address and public key are in `.env.production`.
+
+To start again with another project: create it at supabase.com, paste that whole file into **SQL Editor**, press **Run**, then change the two values in `.env.production`. Use the **publishable** key there. **Never** put the `service_role` or secret key in this repository.
 
 ## 2. Create the owner's login
 
@@ -17,19 +18,9 @@ The site runs in test mode until these steps are done. Do them in order.
    insert into public.admin_users (user_id) values ('PASTE-THE-UID-HERE');
    ```
 
-## 3. Connect the website
+## 3. Switch the website to live
 
-In the GitHub repository, open **Settings > Secrets and variables > Actions > Variables** and add:
-
-| Name | Value |
-|---|---|
-| `VITE_SUPABASE_URL` | Project URL from Supabase |
-| `VITE_SUPABASE_ANON_KEY` | The **anon / publishable** key from Supabase |
-| `LIVE` | `true` |
-
-The anon key is meant to be public. **Never** put the `service_role` or secret key here.
-
-Then open **Actions > Check and publish > Run workflow**.
+In `.github/workflows/deploy.yml`, change `SITE_MODE: test` to `SITE_MODE: live` and commit. Change it back to `test` to return to practice mode.
 
 ## 4. Check it
 

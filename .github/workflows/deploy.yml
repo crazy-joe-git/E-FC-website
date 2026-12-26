@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# test = practice mode, bookings stay in the browser. live = real bookings.
+env:
+  SITE_MODE: test
+
 permissions:
   contents: read
   pages: write
@@ -32,12 +36,10 @@ jobs:
         continue-on-error: true
       - id: pages
         uses: actions/configure-pages@v5
-      # Test mode unless the repository variable LIVE is set to true. See SETUP.md.
-      - run: npm run ${{ vars.LIVE == 'true' && 'build' || 'build:demo' }}
+      # The database address for live mode is in .env.production. See SETUP.md.
+      - run: npm run ${{ env.SITE_MODE == 'live' && 'build' || 'build:demo' }}
         env:
           VITE_SITE_URL: ${{ steps.pages.outputs.base_url }}
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
