@@ -2,7 +2,7 @@
 
 Booking site for Eman's Footwear Cleaning, Durban. Customers choose services, see the price, book a drop-off or pickup, and track their order. The owner manages orders at `/admin/`.
 
-**The published site is in test mode.** Bookings stay in the visitor's own browser and don't reach the shop. [SETUP.md](SETUP.md) explains how to go live.
+**The published site is live.** Bookings are saved in the Supabase project "E-FC website" and show on the dashboard at `/admin/`. [SETUP.md](SETUP.md) explains how it is connected and how to go back to practice mode.
 
 ## Where to change things
 
@@ -20,7 +20,7 @@ Booking site for Eman's Footwear Cleaning, Durban. Customers choose services, se
 
 The **Actions** tab shows a green tick when it's published. A red cross means there is a mistake in the edit, and the site stays as it was. To undo a change, open the file's **History**.
 
-Once the site is live, prices and hours must also be changed in the database. See [SETUP.md](SETUP.md).
+Prices and hours must also be changed in the database. See [SETUP.md](SETUP.md).
 
 ## Running it
 

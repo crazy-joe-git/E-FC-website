@@ -1,6 +1,6 @@
 # Going live
 
-The site runs in test mode until these steps are done. Do them in order.
+These steps were completed on 26 December 2026 and the site is live. They are kept here in case the site has to be set up again.
 
 ## 1. The database (done)
 
@@ -41,4 +41,4 @@ insert into public.closed_dates (day) values ('2027-01-01');
 
 ## The old site
 
-The old site's database lets anyone read, change and delete its bookings. Once this site is live, save any bookings you need from the old project, then remove those public rules or delete the project.
+The old site's database lets anyone read, change and delete its bookings. Save any bookings you need from the old project, then remove those public rules or delete the project.

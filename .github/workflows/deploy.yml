@@ -7,7 +7,7 @@ on:
 
 # test = practice mode, bookings stay in the browser. live = real bookings.
 env:
-  SITE_MODE: test
+  SITE_MODE: live
 
 permissions:
   contents: read
