@@ -4,7 +4,7 @@ import Logo from './Logo';
 
 const LINKS = [
   { href: '#services', label: 'Services and prices' },
-  { href: '#tiktok', label: 'Our work' },
+  { href: '#tiktok', label: 'What we do' },
   { href: '#track', label: 'Track my order' },
   { href: '#faq', label: 'Questions' },
   { href: '#contact', label: 'Contact' },
