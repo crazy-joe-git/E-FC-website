@@ -1,15 +1,15 @@
-export default function Logo() {
+import full from '/logo.webp?url';
+import small from '/logo-small.webp?url';
+
+/** The E-FC logo. It has a see-through background, so keep it on dark blue. */
+export default function Logo({ large = false }: { large?: boolean }) {
+  if (large) {
+    return <img src={full} width={890} height={640} loading="lazy" alt="E-FC, Eman's Footwear Cleaning" className="h-auto w-full max-w-md" />;
+  }
   return (
-    <span className="flex items-center gap-2.5">
-      <svg viewBox="0 0 64 64" className="h-10 w-10 shrink-0" aria-hidden>
-        <rect width="64" height="64" rx="14" fill="#00a8ff" />
-        <path d="M32 9c9 12 16 20 16 29a16 16 0 0 1-32 0c0-9 7-17 16-29Z" fill="#03051a" />
-        <path d="M24 39a8 8 0 0 0 8 8" fill="none" stroke="#f4fbff" strokeWidth="4" strokeLinecap="round" />
-      </svg>
-      <span className="leading-tight">
-        <span className="display block text-xl">E-FC</span>
-        <span className="block text-xs text-electric-100">Eman's Footwear Cleaning</span>
-      </span>
+    <span className="flex items-center gap-2">
+      <img src={small} width={267} height={192} alt="E-FC" className="-my-2 h-[4.5rem] w-auto" />
+      <span className="wide text-sm leading-tight sm:text-base">Eman's Footwear<br />Cleaning</span>
     </span>
   );
 }

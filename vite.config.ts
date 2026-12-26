@@ -17,8 +17,8 @@ function pageMeta(siteUrl: string, demo: boolean): Plugin {
 
       const tags = [
         meta({ property: 'og:url', content: siteUrl }),
-        meta({ property: 'og:image', content: `${siteUrl}share.png` }),
-        meta({ name: 'twitter:image', content: `${siteUrl}share.png` }),
+        meta({ property: 'og:image', content: `${siteUrl}share.jpg` }),
+        meta({ name: 'twitter:image', content: `${siteUrl}share.jpg` }),
       ];
       if (demo) return [...tags, meta({ name: 'robots', content: 'noindex, nofollow' })];
       return [
@@ -34,7 +34,7 @@ function pageMeta(siteUrl: string, demo: boolean): Plugin {
             name: BUSINESS.name,
             alternateName: BUSINESS.shortName,
             url: siteUrl,
-            image: `${siteUrl}share.png`,
+            image: `${siteUrl}share.jpg`,
             telephone: `+${BUSINESS.phoneIntl}`,
             priceRange: 'R30 - R120',
             address: {

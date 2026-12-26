@@ -8,7 +8,10 @@ export default function Contact() {
   return (
     <footer id="contact" className="bg-navy-950 pb-28 pt-16 sm:pt-24">
       <div className="wrap">
-        <h2 className="display text-4xl sm:text-5xl">Come see us</h2>
+        <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+          <h2 className="display text-4xl sm:text-5xl">Come see us</h2>
+          <Logo large />
+        </div>
         <div className="mt-10 grid gap-10 text-lg md:grid-cols-3">
           <address className="not-italic">
             <p>{BUSINESS.address}</p>
@@ -25,8 +28,7 @@ export default function Contact() {
             ))}
           </dl>
         </div>
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-white/20 pt-8">
-          <Logo />
+        <div className="mt-14 border-t border-white/20 pt-8">
           <p className="text-ice/85">© {new Date().getFullYear()} {BUSINESS.name}</p>
         </div>
       </div>
