@@ -45,9 +45,21 @@ The website shows prices from `src/config/business.ts`, but the database decides
 update public.services set price = 90 where id = 'normal';
 update public.booking_settings set bookings_per_slot = 5;
 insert into public.closed_dates (day) values ('2027-02-15');
+-- time slots: 0 = Sunday, 1 = Monday, up to 6 = Saturday
+delete from public.open_slots where weekday = 6 and slot = '14:00 - 15:00';
+insert into public.open_slots (weekday, slot) values (6, '15:00 - 16:00');
 ```
 
 Public holidays need no dates: Christmas Day and New Year's Day are closed, and the others are open until 12:00. The rule is in `src/lib/holidays.ts` and, for the database, in the `public_holidays` migration.
+
+## Moving to another host and web address
+
+GitHub Pages is not meant for running an online business, so the site should move to a host that allows it. The bookings stay in Supabase.
+
+- The site is plain files: `npm run build` puts them in `dist`. It needs `VITE_SITE_URL` set to the new address. The other two values are in `.env.production`.
+- Change `DASHBOARD` in `supabase/functions/booking-alert/index.ts` to the new address and deploy the function again. Keep `verify_jwt` off, because it checks its own one-time token.
+- Once the domain is verified with Resend, change the `from` address in the same file.
+- Make a test booking on the new address, check the email and tracking, then delete it on the dashboard.
 
 ## The old site
 
